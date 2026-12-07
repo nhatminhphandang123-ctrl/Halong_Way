@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Hành Trình Ẩm Thực Vịnh Hạ Long — Board Game Văn Hóa</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main id="app" data-touch-active="false">
+      <!-- Header -->
+      <header class="top-header">
+        <div class="header-inner">
+          <div class="brand">
+            <div class="brand-logo" aria-hidden="true">⛵</div>
+            <div>
+              <h1 class="brand-title">Hành Trình Ẩm Thực Vịnh Hạ Long</h1>
+              <p class="brand-sub">Board Game Văn Hóa Quảng Ninh • Vibe WebGame</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <span class="pill-goal">🏆 Mục tiêu: <strong id="goal-score-label">15</strong> điểm</span>
+            <button id="btn-almanac" type="button" class="btn-outline amber" title="Sổ Tay Đặc Sản (Phím A)">
+              📚 <span>Sổ Tay</span> <span id="almanac-count-badge" class="badge-mini">0/10</span>
+            </button>
+            <button id="btn-mute" type="button" class="btn-outline" title="Bật/Tắt âm thanh (Phím M)">
+              <span id="sound-icon">🔊</span> <span class="hide-sm">Âm thanh</span>
+            </button>
+            <button id="btn-rules" type="button" class="btn-outline teal" title="Luật chơi (Phím H)">
+              📖 <span class="hide-sm">Luật chơi</span>
+            </button>
+            <button id="btn-new-game" type="button" class="btn-primary">
+              🔄 <span>Ván Mới</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Grid -->
+      <div class="board-layout">
+        <!-- Left: Map + Action Bar -->
+        <section class="left-col">
+          <div class="turn-bar">
+            <div class="turn-player">
+              <span id="active-player-dot" class="player-dot dot-0"></span>
+              <span id="active-player-label" class="turn-player-name">Lượt của Người Chơi 1</span>
+              <span id="bot-thinking-badge" class="bot-badge" hidden>🤖 Máy đang suy nghĩ...</span>
+            </div>
+            <div class="step-pills">
+              <span id="step-badge-1" class="step-pill active">1. Chèo Thuyền</span>
+              <span class="step-arrow">→</span>
+              <span id="step-badge-2" class="step-pill">2. Hành Động</span>
+              <span class="step-arrow">→</span>
+              <span id="step-badge-3" class="step-pill">3. Nấu Ăn &amp; Xong</span>
+            </div>
+          </div>
+
+          <div class="stage-card">
+            <div class="map-legend">
+              <span><i class="dot c-shallow"></i> Vùng Nông (1 Xu)</span>
+              <span><i class="dot c-limestone"></i> Khe Đá Vôi (2 Xu)</span>
+              <span><i class="dot c-deep"></i> Biển Sâu (3 Xu)</span>
+              <span><i class="dot c-market"></i> Chợ Nổi</span>
+              <span><i class="dot c-green"></i> Trạm Xanh</span>
+            </div>
+            <div class="stage-canvas-wrap">
+              <div id="map-toast" class="map-toast" aria-live="polite"></div>
+              <div id="game-stage" class="game-stage" aria-label="Bản đồ Vịnh Hạ Long"></div>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <div class="action-info">
+              <div id="dice-box" class="dice-box">
+                <span id="dice-value" class="dice-val">🎲</span>
+                <span class="dice-sub">1–3 bước</span>
+              </div>
+              <div class="action-copy">
+                <div id="action-title" class="action-title">Bước 1: Lắc xúc xắc để chèo thuyền!</div>
+                <p id="action-subtitle" class="action-sub">Nhấn Lắc Xúc Xắc hoặc phím Space.</p>
+              </div>
+            </div>
+            <div id="action-buttons" class="action-buttons"></div>
+          </div>
+        </section>
+
+        <!-- Right: Players + Recipes + Log -->
+        <aside class="right-col">
+          <div id="players-panel" class="players-panel"></div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2>🍲 Đặc Sản Hạ Long Đang Mở (3)</h2>
+              <span class="panel-hint">Nấu bất kỳ lúc nào</span>
+            </div>
+            <div id="recipes-container" class="recipes-list"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2 class="log-heading">📜 Nhật Ký Lượt Chơi</h2>
+              <span id="turn-counter-badge" class="turn-badge">Vòng 1</span>
+            </div>
+            <div id="game-log-list" class="log-list"></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Touch Controls placeholder for InputManager -->
+      <div id="touch-controls" hidden></div>
+
+      <!-- Setup Modal -->
+      <div id="screen-menu" class="modal-backdrop">
+        <div class="modal-card">
+          <div class="modal-hero">
+            <div class="hero-icon">⛵</div>
+            <h2>Hành Trình Ẩm Thực Vịnh Hạ Long</h2>
+            <p>Chèo thuyền cánh dơi đánh bắt hải sản, ghé Chợ Nổi đổi gia vị và chế biến đặc sản Quảng Ninh!</p>
+          </div>
+
+          <div class="field-group">
+            <label>Chế độ chơi</label>
+            <div class="grid-2">
+              <button id="mode-bot-btn" type="button" class="choice-card selected">
+                <span class="choice-emoji">🤖</span>
+                <strong>Chơi với Máy</strong>
+                <small>1 Người vs Bot AI</small>
+              </button>
+              <button id="mode-pvp-btn" type="button" class="choice-card">
+                <span class="choice-emoji">👥</span>
+                <strong>Chơi Cùng Nhau</strong>
+                <small>Pass &amp; Play tại chỗ</small>
+              </button>
+            </div>
+          </div>
+
+          <div id="bot-difficulty-group" class="field-group">
+            <label>Độ khó Bot AI</label>
+            <div class="grid-3">
+              <button type="button" class="diff-opt" data-diff="easy">🌱 Dễ<small>Thư giãn</small></button>
+              <button type="button" class="diff-opt selected" data-diff="medium">⚓ Trung Bình<small>Cân bằng</small></button>
+              <button type="button" class="diff-opt" data-diff="hard">🔥 Khó<small>Chiến thuật</small></button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Số thuyền tham gia</label>
+            <div class="grid-3">
+              <button type="button" class="count-opt selected" data-count="2">2 Thuyền</button>
+              <button type="button" class="count-opt" data-count="3">3 Thuyền</button>
+              <button type="button" class="count-opt" data-count="4">4 Thuyền</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Mục tiêu điểm chiến thắng</label>
+            <div class="grid-3">
+              <button type="button" class="goal-opt" data-goal="10">10 Điểm<small>Nhanh</small></button>
+              <button type="button" class="goal-opt selected" data-goal="15">15 Điểm<small>Tiêu chuẩn</small></button>
+              <button type="button" class="goal-opt" data-goal="20">20 Điểm<small>Chiến thuật</small></button>
+              <button type="button" class="goal-opt" data-goal="45">45 Điểm<small>Dài hơi</small></button>
+              <button type="button" class="goal-opt" data-goal="50">50 Điểm<small>Siêu cấp</small></button>
+              <button type="button" class="goal-opt" data-goal="60">60 Điểm<small>Đại tiệc</small></button>
+            </div>
+          </div>
+
+          <button id="btn-start" type="button" class="btn-start-full">🚀 Bắt Đầu Ra Khơi!</button>
+        </div>
+      </div>
+
+      <!-- Pause Modal -->
+      <div id="screen-pause" class="modal-backdrop" hidden>
+        <div class="modal-card modal-sm">
+          <h2 class="modal-title-center">⏸️ Tạm Dừng</h2>
+          <p class="modal-sub-center">Nhấn <kbd>Esc</kbd> hoặc <kbd>P</kbd> để tiếp tục.</p>
+          <div class="modal-actions-row">
+            <button id="btn-resume" type="button" class="btn-primary">Tiếp tục</button>
+            <button id="btn-pause-restart" type="button" class="btn-outline">Chơi lại</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rules Modal -->
+      <div id="modal-rules" class="modal-backdrop" hidden>
+        <div class="modal-card modal-lg">
+          <div class="modal-header-row">
+            <h2>📖 Luật Chơi &amp; Cân Bằng Kinh Tế</h2>
+            <button id="btn-close-rules" type="button" class="btn-close-x">✕</button>
+          </div>
+          <div class="modal-body-scroll">
+            <div class="grid-3">
+              <div class="rule-box">
+                <strong>Bước 1 • Chèo Thuyền</strong>
+                <p>Lắc xúc xắc (1–3 bước) và chọn hòn đảo phát sáng trên bản đồ. Rê chuột lên đảo để xem hải trình.</p>
+              </div>
+              <div class="rule-box">
+                <strong>Bước 2 • Hành Động</strong>
+                <p><b>Thả câu</b> hải sản tại vùng biển, <b>Đổi gia vị</b> tại Chợ Nổi, hoặc <b>Dọn rác</b> tại Trạm Xanh (+1 điểm).</p>
+              </div>
+              <div class="rule-box">
+                <strong>Bước 3 • Nấu Đặc Sản</strong>
+                <p>Đủ nguyên liệu cho 1 trong 3 món đang mở? Bấm <b>Nấu Món Này!</b> để ghi điểm và mở khóa Sổ Tay.</p>
+              </div>
+            </div>
+            <table class="balance-table">
+              <thead>
+                <tr>
+                  <th>Vùng / Nhóm</th>
+                  <th>Nguyên liệu</th>
+                  <th>Mệnh giá</th>
+                  <th>Rủi ro Rác</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Vùng Nông</td><td>🐟 Cá Bống Đục, 🦐 Tôm Sắt</td><td>1 Xu</td><td>10%</td></tr>
+                <tr><td>Khe Đá Vôi</td><td>🦑 Mực Mai, 🦪 Ngán Biển, 🦀 Sam Biển</td><td>2 Xu</td><td>15%</td></tr>
+                <tr><td>Biển Sâu</td><td>🪱 Sá Sùng, 🦞 Cua Biển</td><td>3 Xu</td><td>25%</td></tr>
+                <tr><td>Chợ Nổi</td><td>🍚 Gạo Nếp, 🌿 Hành Thì Là, 🍜 Bún Tươi, 🍶 Mắm Cát Hải</td><td>1 Xu / món</td><td>—</td></tr>
+                <tr><td>Trạm Xanh</td><td>Nộp 🗑️ Rác Biển → +1 Điểm Xanh &amp; 1 Gia vị tự chọn</td><td>+1 Đ</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="modal-footer-end">
+            <button id="btn-rules-ok" type="button" class="btn-primary">Đã Hiểu!</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Almanac Modal -->
+      <div id="modal-almanac" class="modal-backdrop" hidden>
+        <div class="modal-card modal-lg">
+          <div class="modal-header-row">
+            <h2>📚 Sổ Tay Đặc Sản &amp; Thành Tích</h2>
+            <button id="btn-close-almanac" type="button" class="btn-close-x">✕</button>
+          </div>
+          <div class="modal-body-scroll">
+            <div id="almanac-stats-bar" class="stats-grid"></div>
+            <div id="almanac-grid" class="almanac-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Market Modal -->
+      <div id="modal-market" class="modal-backdrop" hidden>
+        <div class="modal-card">
+          <div class="modal-header-row">
+            <h2>🏮 Thuyền Chợ Nổi — Trao Đổi</h2>
+            <button id="btn-close-market" type="button" class="btn-close-x">✕</button>
+          </div>
+          <p class="modal-desc">1. Chọn 1 hải sản trong khoang. 2. Chọn gia vị đất liền (1 Xu/món) tương ứng.</p>
+          <div id="market-seafood-list" class="grid-3"></div>
+          <div id="market-spice-section" class="market-spice-sec">
+            <div class="market-credit-row">
+              <span>Chọn Gia Vị (1 Xu/món):</span>
+              <span id="market-credit-badge" class="credit-badge">Còn lại: 0 Xu</span>
+            </div>
+            <div id="market-spice-buttons" class="grid-2"></div>
+            <div id="market-selected-preview" class="spice-preview"></div>
+            <p id="market-capacity-note" class="cap-note" hidden></p>
+          </div>
+          <div class="modal-footer-end">
+            <button id="btn-cancel-market" type="button" class="btn-outline">Hủy</button>
+            <button id="btn-confirm-trade" type="button" class="btn-primary" disabled>🤝 Xác Nhận</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Green Station Modal -->
+      <div id="modal-green" class="modal-backdrop" hidden>
+        <div class="modal-card modal-sm">
+          <h2 class="modal-title-center">♻️ Trạm Xanh Hạ Long</h2>
+          <p class="modal-sub-center">Nộp <b>1 Rác Biển</b> để nhận <b>+1 Điểm Xanh</b> và chọn miễn phí 1 Gia Vị:</p>
+          <div id="green-spice-list" class="grid-2"></div>
+          <button id="btn-close-green" type="button" class="btn-outline full-w">Đóng</button>
+        </div>
+      </div>
+
+      <!-- Full Hold Modal -->
+      <div id="modal-fullhold" class="modal-backdrop" hidden>
+        <div class="modal-card modal-sm">
+          <h2 class="modal-title-center">🎒 Khoang Thuyền Đã Đầy (5/5)</h2>
+          <p class="modal-sub-center">Vừa câu được <strong id="newly-caught-label"></strong>. Chọn 1 món cũ để thay thế:</p>
+          <div id="fullhold-items-list" class="fullhold-list"></div>
+          <button id="btn-discard-catch" type="button" class="btn-outline full-w">🌊 Thả lại món vừa câu</button>
+        </div>
+      </div>
+
+      <!-- Cook Success Modal -->
+      <div id="modal-cook" class="modal-backdrop" hidden>
+        <div class="modal-card modal-sm text-center">
+          <div id="cook-modal-emoji" class="cook-emoji">🍲</div>
+          <span class="cook-badge">✨ CHẾ BIẾN THÀNH CÔNG!</span>
+          <h2 id="cook-modal-title">Món Ăn</h2>
+          <p id="cook-modal-points" class="cook-pts"></p>
+          <div class="fact-box">
+            <strong>🏛️ Góc Văn Hóa Quảng Ninh</strong>
+            <p id="cook-modal-fact"></p>
+          </div>
+          <button id="btn-close-cook" type="button" class="btn-start-full">Tiếp Tục Hành Trình</button>
+        </div>
+      </div>
+
+      <!-- Victory Modal -->
+      <div id="screen-gameover" class="modal-backdrop" hidden>
+        <div class="modal-card text-center">
+          <div class="cook-emoji">🏆</div>
+          <h2 id="victory-title">Chiến Thắng!</h2>
+          <p id="victory-subtitle" class="modal-desc"></p>
+          <div id="victory-stats" class="victory-grid"></div>
+          <button id="btn-restart" type="button" class="btn-start-full">🔄 Chơi Ván Mới</button>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
